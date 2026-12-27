@@ -226,6 +226,7 @@ __marimo__/
 /GNM/
 /out/
 *.mp4
+!/samples/clip.mp4
 *.mov
 *.webm
 *.glb

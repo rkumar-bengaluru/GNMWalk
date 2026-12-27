@@ -2,8 +2,8 @@
 
 Turn an ordinary photo or a few seconds of webcam video into a 3D head, on your own laptop, with **Google GNM**.
 
-This repo has the commands and scripts behind my four videos, so you can run them on your own face. No graphics card
-is needed: everything here ran on a laptop's main processor. It isn't real time. Expect minutes, not seconds.
+This repo has the commands and scripts behind my four videos, with the photo and the webcam clip I used, so you can get
+the same results first and then try your own face. No graphics card is needed: everything here ran on a laptop's main processor. It isn't real time. Expect minutes, not seconds.
 
 ![A video frame, the 3D head made from it, and the avatar it moves](images/result.png)
 
@@ -78,16 +78,31 @@ mkdir out
 Run every command below from the `GNMWalk` folder; in a new window, go there first with `cd`. The first run
 of each downloads its models, 3.4 GB in all, and later runs reuse them.
 
+## The photo and the clip
+
+| File | What it is | Size |
+|---|---|---|
+| [`samples/photo.jpg`](samples/photo.jpg) | The photo of me from episode 1, 972 x 972 | 0.2 MB |
+| [`samples/clip.mp4`](samples/clip.mp4) | Three seconds of me at my webcam, from episodes 2 to 4: 50 frames, 1280 x 720, no sound | 3.4 MB |
+
+The commands below use these two. **To use your own**, copy your photo or video into the `GNMWalk` folder and put its
+name in the command instead.
+
+- **Photo:** one face, looking at the camera.
+- **Video:** two or three seconds of one face. This keeps the first three seconds of yours and makes them 720 pixels
+  high, which needs less memory. Then use `clip.mp4` in place of `samples/clip.mp4`:
+
+  ```
+  ffmpeg -i my-video.mp4 -t 3 -vf scale=-2:720 -an clip.mp4
+  ```
+
 ## Episode 1: one photo to a 3D head
 
-Put a photo in the `GNMWalk` folder as `photo.png`: one face, looking at the camera. If yours is a JPG, call it
-`photo.jpg`, and write `photo.jpg` in the commands too.
-
 ```
-uv run python GNM/gnm/prediction/examples/fit_gnm_to_image.py --input photo.png --output out/photo-head.png
+uv run python GNM/gnm/prediction/examples/fit_gnm_to_image.py --input samples/photo.jpg --output out/photo-head.png
 ```
 
-`out/photo-head.png` is your photo with the head drawn over it. The head has your face's shape and expression, but no
+`out/photo-head.png` is the photo with the head drawn over it. The head has the face's shape and expression, but no
 hair, beard or skin colour. This is Google's own example, unchanged, and it saves only the picture, not a 3D file.
 Episode 3's script saves 3D files.
 
@@ -96,36 +111,29 @@ Episode 3's script saves 3D files.
 On a photo:
 
 ```
-uv run python GNM/gnm/prediction/examples/run_landmarks_on_image.py --input photo.png --output out/points.png --landmark_preset edge_xxs
+uv run python GNM/gnm/prediction/examples/run_landmarks_on_image.py --input samples/photo.jpg --output out/points.png --landmark_preset edge_xxs
 ```
 
-Through a video, for its first 50 frames. Make `clip.mp4` first, with step 1 of
-[episode 3](#episode-3-a-video-to-a-moving-3d-head):
+Through the video, all 50 frames:
 
 ```
-uv run python GNM/gnm/prediction/examples/run_landmarks_on_video.py --input clip.mp4 --output out/points.mp4 --landmark_preset edge_xxs --max_frames 50
+uv run python GNM/gnm/prediction/examples/run_landmarks_on_video.py --input samples/clip.mp4 --output out/points.mp4 --landmark_preset edge_xxs --max_frames 50 --fps 16.667
 ```
 
 `edge_xxs` is the light model, about 33 MB. Leave `--landmark_preset` out to use the large one, about 1.6 GB, which
 GNM's README calls more accurate. On my laptop the large one took about a minute on a photo and the light one about
 three seconds.
 
-The video command saves at 25 frames a second. If your video has another rate, add it, for example `--fps 30`.
+`--fps` is the video's own frame rate: 16.667 for my webcam clip. Phones usually film at 30.
 
 ## Episode 3: a video to a moving 3D head
 
-**1. Make a short clip.** Copy a video of one face into the `GNMWalk` folder, and put its name in place of
-`my-video.mp4`. This keeps the first three seconds and makes them 720 pixels high, which needs less memory:
+**1. Fit the heads.** This is the long part: about 28 minutes on my laptop. `--max_frames 50` uses the first 50 frames,
+which is all of my clip, but under two seconds of a video at 30 frames a second. Leave it out to use a whole clip, which
+takes longer:
 
 ```
-ffmpeg -i my-video.mp4 -t 3 -vf scale=-2:720 -an clip.mp4
-```
-
-**2. Fit the heads.** This is the long part. `--max_frames 50` uses the first 50 frames, which is under two seconds at
-30 frames a second. Leave it out for the whole clip, which takes longer:
-
-```
-uv run python scripts/fit_video.py --input clip.mp4 --output out/fit.mp4 --max_frames 50
+uv run python scripts/fit_video.py --input samples/clip.mp4 --output out/fit.mp4 --max_frames 50
 ```
 
 You get:
@@ -138,14 +146,14 @@ You get:
 
 Add `--no_render` if you don't want the overlay video. Then you don't need LLVM either.
 
-**3. Draw the heads in Blender**
+**2. Draw the heads in Blender**
 
 ```
 blender -b -P scripts/draw_heads.py -- out/fit-meshes.npz out/heads
-ffmpeg -framerate 25 -i out/heads/%03d.png -pix_fmt yuv420p out/heads.mp4
+ffmpeg -framerate 16.667 -i out/heads/%03d.png -pix_fmt yuv420p out/heads.mp4
 ```
 
-Set `-framerate` to your clip's own rate. For a new clip, delete `out/heads` and `out/avatar` first, or old pictures
+For your own clip, set `-framerate` to its rate. For a new clip, delete `out/heads` and `out/avatar` first, or old pictures
 end up in the new video. To see the heads from the side, add an angle after the folder, for example
 `out/heads 35`.
 
@@ -177,7 +185,7 @@ uv run python scripts/to_openxr.py out/fit-meshes.npz out/weights.json
 
 ```
 blender -b -P scripts/drive_avatar.py -- avatar1.glb out/weights.json out/avatar
-ffmpeg -framerate 25 -i out/avatar/%03d.png -pix_fmt yuv420p out/avatar.mp4
+ffmpeg -framerate 16.667 -i out/avatar/%03d.png -pix_fmt yuv420p out/avatar.mp4
 ```
 
 The script says the avatar has 64 of the 68 controls. That's expected: this avatar has none of the four for the tongue.
@@ -195,11 +203,13 @@ Still stuck? Open an [issue](https://github.com/rkumar-bengaluru/GNMWalk/issues)
 
 ## Good to know
 
-- Use your own face, or ask the person first.
+- `samples/` holds my own face. Please use the photo and the clip only to try these steps. The Apache licence below covers
+  the scripts, not them.
+- For anything else, use your own face, or ask the person first.
 - These are small tests on one laptop, not a benchmark.
 - GNM is by Google: [code](https://github.com/google/GNM) and [paper](https://arxiv.org/abs/2607.23687), under the
   Apache 2.0 licence. This isn't a Google project.
 - `scripts/fit_video.py` is a changed copy of Google's example and keeps its notice. `scripts/to_openxr.py` follows
-  GNM's notebook. Everything here is under the same [Apache 2.0 licence](LICENSE).
+  GNM's notebook. The scripts are under the same [Apache 2.0 licence](LICENSE).
 - The picture above starts from *Astronaut Moments: Loral O'Hara*, a NASA video in the public domain, from
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Astronaut_Moments-_Loral_O%E2%80%99Hara.webm).
