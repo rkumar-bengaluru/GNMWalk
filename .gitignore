@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# What the guide downloads and makes, and your own photos and videos
+/GNM/
+/out/
+*.mp4
+*.mov
+*.webm
+*.glb
+*.npz
+/*.png
+/*.jpg
