@@ -15,7 +15,7 @@
 r"""Fits a 3D GNM Head to a video with Fitter (FirstOrderFitter).
 
 Example usage:
-  python scripts/fit_video.py --input clip.mp4 --output out/fit.mp4 --max_frames 50
+  python scripts/fit_video.py --input samples/clip.mp4 --output out/fit.mp4 --max_frames 50
 """
 # This file was changed. It is a copy of gnm/prediction/examples/fit_gnm_to_video.py from https://github.com/google/GNM
 # at commit 69a73d4, with these changes so that it finishes on an ordinary laptop:
