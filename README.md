@@ -6,7 +6,7 @@ Turn a photo or a few seconds of webcam video into a 3D head, on your own laptop
 
 *Left to right: a frame of my webcam clip, the 3D head made from it, and Google's demo avatar copying my face.*
 
-These are the steps and scripts behind my four videos, with the photo and clip I used. Get the same result first, then
+These are the steps and scripts behind [my four videos](https://www.youtube.com/playlist?list=PLLBMMJhCU6PA), with the photo and clip I used. Get the same result first, then
 [try your own face](#use-your-own-photo-or-video).
 
 | Episode | What you get | Time on my laptop |
@@ -14,7 +14,7 @@ These are the steps and scripts behind my four videos, with the photo and clip I
 | [1. One photo to a 3D head](#episode-1-one-photo-to-a-3d-head) ([video](https://youtu.be/FSM33Z84niQ)) | A 3D head drawn over the photo | 3 to 5 minutes |
 | [2. 729 points on a face](#episode-2-729-points-on-a-face) ([video](https://youtu.be/nDuaHauYw3s)) | Points that follow the face through a video | A little over a minute |
 | [3. A video to a moving 3D head](#episode-3-a-video-to-a-moving-3d-head) ([video](https://youtu.be/PtDSvOJCDmU)) | A 3D head for every frame, to open in Blender | About 28 minutes |
-| [4. Your face moves an avatar](#episode-4-your-face-moves-an-avatar) (video coming) | An avatar in Blender that copies the face | A few minutes, after episode 3 |
+| [4. Your face moves an avatar](#episode-4-your-face-moves-an-avatar) ([video](https://youtu.be/ThJ4XoXhoDU)) | An avatar in Blender that copies the face | A few minutes, after episode 3 |
 
 You don't need a graphics card, but it isn't real time. I ran everything on Windows 11 with an AMD Ryzen 9 5900HX and
 32 GB of memory. I haven't tried a Mac or Linux: those steps come from GNM's own README.
